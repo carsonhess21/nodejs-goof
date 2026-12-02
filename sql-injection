@@ -1,0 +1,15 @@
+const express = require('express');
+const sqlite3 = require('sqlite3');
+const app = express();
+const db = new sqlite3.Database(':memory:');
+
+// Snyk Code will flag this as High/Critical SQL Injection
+app.get('/user', (req, res) => {
+  const userId = req.query.id;
+  const query = `SELECT * FROM users WHERE id = '${userId}'`;
+
+  db.all(query, (err, rows) => {
+    if (err) return res.status(500).send(err.message);
+    res.json(rows);
+  });
+});

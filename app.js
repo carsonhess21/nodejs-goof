@@ -11,6 +11,7 @@ var crypto = require('crypto');
 var express = require('express');
 var http = require('http');
 var path = require('path');
+var { exec } = require('child_process');
 var ejsEngine = require('ejs-locals');
 var bodyParser = require('body-parser');
 var session = require('express-session')
@@ -50,6 +51,16 @@ app.use(fileUpload());
 
 // Routes
 app.use(routes.current_user);
+// Intentional OS Command Injection for Snyk Code PR check demo
+app.get('/ping', function (req, res) {
+  var host = req.query.host;
+  exec('ping -c 1 ' + host, function (err, stdout, stderr) {
+    if (err) {
+      return res.status(500).send(stderr);
+    }
+    res.send(stdout);
+  });
+});
 app.get('/', routes.index);
 app.get('/login', routes.login);
 app.post('/login', routes.loginHandler);
